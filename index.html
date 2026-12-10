@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book Club Night Poll</title>
+<meta name="description" content="A shared availability poll for a book club. Members type their name and tap the days of the month they can come to a 7 PM meeting, then see the days ranked by how many people can make it and who is free each night. Dark gothic styling with a featured book of the month, like a group scheduling poll.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a candlelit invitation, warm and a little gothic, never spooky-kitsch.
+IDEA: a guild's night ledger: you sign your name and mark the nights you can come.
+PICTURE: the month itself, a calendar you tap, glowing crimson where you are free; beside it the book of the month.
+COLOUR and TYPE: midnight ground, crimson for "available", pale silver for text; Cormorant Garamond titles, Figtree body.
+LAYOUT: book band on top, then calendar + name form, then the ranked nights.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f1f4,#120d14);--panel:light-dark(#ffffff,#1c1520);--ink:light-dark(#1d141f,#ece6ee);--muted:light-dark(#6b5d6e,#a99cad);
+--line:light-dark(#e0d6e2,#33283a);--red:light-dark(#a3122e,#d8324f);--redsoft:light-dark(#f7dde3,#3a1520);--silver:light-dark(#4c4352,#c9c2cf);
+--band:#140c17;--bandink:#efe8f0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:radial-gradient(ellipse at 85% 0%,#4a0f1e 0%,transparent 55%),var(--band);color:var(--bandink)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:32px;align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px)}
+.kicker{color:#e57a8c;font-weight:600;margin:0 0 6px}
+.book{margin-top:18px;max-width:62ch}
+.book h2{font-size:28px;color:#fff}
+.book .by{color:#c9bccd;margin:2px 0 10px}
+.book p{margin:0;color:#d9cfdc}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;color:#c9bccd;font-size:15px}
+.meta b{color:#fff}
+.cover{width:200px;aspect-ratio:2/3;border-radius:4px 10px 10px 4px;box-shadow:0 20px 40px #0009,inset 6px 0 0 #0005;overflow:hidden}
+.cover svg{display:block;width:100%;height:100%}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,26px)}
+.card h2{font-size:32px;margin-bottom:4px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:15px}
+label{font-weight:600;display:block;margin-bottom:6px}
+input[type=text]{width:100%;font:inherit;font-size:16px;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.hint{font-size:14px;color:var(--muted);min-height:1.4em;margin:6px 0 14px}
+.monthhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.monthhead h3{font-size:26px}
+.quick{display:flex;flex-wrap:wrap;gap:6px}
+.btn{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--red)}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff;font-size:16px;padding:10px 22px}
+.btn.primary:disabled{opacity:.5;cursor:not-allowed}
+.btn.link{border:0;padding:8px 4px;color:var(--muted);text-decoration:underline}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dow{text-align:center;font-size:13px;color:var(--muted);font-weight:600;padding-bottom:2px}
+.day{position:relative;aspect-ratio:1/1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;font-size:17px;cursor:pointer;display:flex;align-items:flex-start;justify-content:flex-start;padding:6px 8px;transition:background .15s,border-color .15s}
+.day:hover{border-color:var(--red)}
+.day.on{background:var(--red);border-color:var(--red);color:#fff}
+.day .ct{position:absolute;right:6px;bottom:4px;font-size:12px;font-weight:600;color:var(--muted)}
+.day.on .ct{color:#ffd9df}
+.day.blank{visibility:hidden}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:18px}
+.status{font-size:15px;color:var(--muted)}
+.status.ok{color:var(--red);font-weight:600}
+.best{border-left:0;background:var(--redsoft);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.best .d{font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;font-weight:700;line-height:1.1}
+.best .n{color:var(--muted);font-size:15px}
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.rank li{display:grid;gap:4px}
+.row{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.row .c{white-space:nowrap;color:var(--red)}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);border-radius:99px}
+.who{font-size:14px;color:var(--muted)}
+.who .miss{opacity:.8}
+.people{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:36px;background:transparent;color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--red)}
+.empty{color:var(--muted);font-style:italic}
+.notice{background:var(--redsoft);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:15px}
+.notice[hidden]{display:none}
+h3.sec{font-size:22px;margin:22px 0 4px}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:0 16px 32px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.cover{width:130px;order:-1}.cal{gap:4px}.day{font-size:15px;padding:4px 5px;border-radius:8px}.day .ct{font-size:11px;right:4px;bottom:2px}}
+@media(prefers-reduced-motion:reduce){.day{transition:none}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <p class="kicker">Book club &middot; pick our next night</p>
+      <h1 id="title">When can you make it in January?</h1>
+      <div class="book">
+        <p class="kicker" style="margin-top:6px">Now reading</p>
+        <h2>Empire of the Vampire</h2>
+        <p class="by">by Jay Kristoff</p>
+        <p>It has been twenty-seven years since the last sunrise. Gabriel de León, the last of the silversaints, tells his story to the vampire who holds him captive: a tale of holy silver, blood and a world sliding into endless night.</p>
+      </div>
+      <div class="meta"><span>Meeting time: <b>7 PM</b></span><span>Dates: <b id="range"></b></span></div>
+    </div>
+    <div class="cover" aria-hidden="true">
+      <svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0a14"/><stop offset="1" stop-color="#07040a"/></linearGradient>
+          <radialGradient id="moon" cx=".45" cy=".4" r=".6"><stop offset="0" stop-color="#ff6a78"/><stop offset="1" stop-color="#9b0f26"/></radialGradient>
+          <linearGradient id="sil" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d8894"/><stop offset=".5" stop-color="#f2f0f5"/><stop offset="1" stop-color="#6f6a78"/></linearGradient>
+        </defs>
+        <rect width="200" height="300" fill="url(#sky)"/>
+        <circle cx="100" cy="92" r="52" fill="url(#moon)" opacity=".95"/>
+        <circle cx="100" cy="92" r="66" fill="none" stroke="#ff6a78" stroke-opacity=".18" stroke-width="10"/>
+        <path d="M70 150h60c0 28-12 44-24 48v34h18v10H76v-10h18v-34c-12-4-24-20-24-48z" fill="url(#sil)"/>
+        <path d="M74 156h52" stroke="#2a0a14" stroke-width="2" opacity=".5"/>
+        <path d="M0 270 L30 255 L55 262 L80 248 L110 258 L140 246 L170 256 L200 248 V300 H0z" fill="#050307"/>
+        <text x="100" y="40" text-anchor="middle" fill="#efe8f0" font-family="Cormorant Garamond,Georgia,serif" font-size="15" font-weight="700" letter-spacing="1">EMPIRE OF THE</text>
+        <text x="100" y="62" text-anchor="middle" fill="#ff8a98" font-family="Cormorant Garamond,Georgia,serif" font-size="24" font-weight="700">Vampire</text>
+        <text x="100" y="288" text-anchor="middle" fill="#bdb3c2" font-family="Figtree,sans-serif" font-size="11">Jay Kristoff</text>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap grid">
+    <section class="card" aria-labelledby="h-mine">
+      <h2 id="h-mine">Your nights</h2>
+      <p class="sub">Type your name, tap every day you could come at 7 PM, then save. You can come back and change it any time.</p>
+      <div class="notice" id="notice" hidden></div>
+      <label for="name">Your name</label>
+      <input type="text" id="name" maxlength="40" autocomplete="given-name" placeholder="e.g. Sam">
+      <div class="hint" id="hint"></div>
+      <div class="monthhead">
+        <h3 id="monthname"></h3>
+        <div class="quick">
+          <button class="btn" type="button" data-q="weekdays">Weeknights</button>
+          <button class="btn" type="button" data-q="weekends">Weekends</button>
+          <button class="btn" type="button" data-q="all">All</button>
+          <button class="btn" type="button" data-q="none">Clear</button>
+        </div>
+      </div>
+      <div class="cal" id="cal" role="group" aria-label="Days you are available"></div>
+      <div class="actions">
+        <button class="btn primary" id="save" type="button" disabled>Save my nights</button>
+        <span class="status" id="status" aria-live="polite"></span>
+        <button class="btn link" id="remove" type="button" hidden>Remove my answer</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-res">
+      <h2 id="h-res">Best nights</h2>
+      <p class="sub" id="ressub">Loading answers&hellip;</p>
+      <div id="best"></div>
+      <ol class="rank" id="rank"></ol>
+      <h3 class="sec">Who has answered</h3>
+      <p class="sub" style="margin:0">Tap a name to load and edit that answer.</p>
+      <div class="people" id="people"></div>
+    </section>
+  </div>
+</main>
+<footer>Answers are visible to everyone with this page. Meetings start at 7 PM.</footer>
+
+<script>
+{
+/* ---- Supabase connection (public publishable/anon key, safe to expose) ---- */
+const SUPABASE_URL = "https://iazgcgttznwukbybrjtd.supabase.co";
+const SUPABASE_KEY = "sb_publishable_eMQpoZ2ltB14h1BFEqyzVA_dU9h7rW5";
+/* ---- Change these for each new round ---- */
+const ROUND = { start: [2027, 1, 1], end: [2027, 1, 31], label: "January 2027", heading: "When can you make it in January?" };
+/* ----------------------------------------- */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = n => String(n).padStart(2, "0");
+const key = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const fromKey = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+const slug = s => s.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+const longFmt = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
+const shortFmt = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" });
+
+const startD = new Date(ROUND.start[0], ROUND.start[1] - 1, ROUND.start[2]);
+const endD = new Date(ROUND.end[0], ROUND.end[1] - 1, ROUND.end[2]);
+const days = [];
+for (let d = new Date(startD); d <= endD; d.setDate(d.getDate() + 1)) days.push(key(d));
+const roundId = key(startD) + "_" + key(endD);
+
+$("title").textContent = ROUND.heading;
+$("range").textContent = shortFmt.format(startD) + " to " + shortFmt.format(endD);
+$("monthname").textContent = ROUND.label;
+
+let responses = [];        // [{id, name, days:[]}]
+let selected = new Set();
+let dirty = false;
+let db = null, loaded = false;
+
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+function counts() {
+  const c = {};
+  for (const r of responses) for (const d of r.days || []) if (days.includes(d)) c[d] = (c[d] || 0) + 1;
+  return c;
+}
+
+function renderCal() {
+  const c = counts();
+  const dows = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  let html = dows.map(d => `<div class="dow">${d}</div>`).join("");
+  const lead = (startD.getDay() + 6) % 7;
+  html += Array.from({ length: lead }, () => `<div class="day blank"></div>`).join("");
+  html += days.map(k => {
+    const d = fromKey(k), on = selected.has(k), n = c[k] || 0;
+    return `<button type="button" class="day${on ? " on" : ""}" data-k="${k}" aria-pressed="${on}" aria-label="${esc(longFmt.format(d))}${n ? ", " + n + " available" : ""}">${d.getDate()}${n ? `<span class="ct">${n}</span>` : ""}</button>`;
+  }).join("");
+  $("cal").innerHTML = html;
+}
+
+function renderResults() {
+  const total = responses.length;
+  const c = counts();
+  if (!loaded) return;
+  $("ressub").textContent = total ? `${total} ${total === 1 ? "person has" : "people have"} answered. Ranked by how many can come.` : "No answers yet. Be the first!";
+  const ranked = days.filter(k => c[k]).sort((a, b) => c[b] - c[a] || (a < b ? -1 : 1));
+  const whoOn = k => responses.filter(r => (r.days || []).includes(k)).map(r => r.name);
+  const whoOff = k => responses.filter(r => !(r.days || []).includes(k)).map(r => r.name);
+  if (ranked.length) {
+    const top = ranked[0], ties = ranked.filter(k => c[k] === c[top]);
+    $("best").innerHTML = `<div class="best"><div class="n">${ties.length > 1 ? "Tied for best" : "Best night so far"}</div><div class="d">${ties.map(k => esc(longFmt.format(fromKey(k)))).join(" &middot; ")}</div><div class="n">${c[top]} of ${total} can come at 7 PM</div></div>`;
+  } else $("best").innerHTML = "";
+  $("rank").innerHTML = ranked.length ? ranked.slice(0, 12).map(k => {
+    const off = whoOff(k);
+    return `<li><div class="row"><span>${esc(longFmt.format(fromKey(k)))}</span><span class="c">${c[k]} of ${total}</span></div>
+      <div class="bar"><i style="width:${(c[k] / total * 100).toFixed(1)}%"></i></div>
+      <div class="who">${whoOn(k).map(esc).join(", ")}${off.length ? `<span class="miss"> &middot; can't: ${off.map(esc).join(", ")}</span>` : ""}</div></li>`;
+  }).join("") + (ranked.length > 12 ? `<li class="who">+ ${ranked.length - 12} more days with fewer people</li>` : "") : (total ? `<li class="empty">Nobody has picked a day yet.</li>` : "");
+  $("people").innerHTML = total ? responses.slice().sort((a, b) => a.name.localeCompare(b.name)).map(r => `<button type="button" class="chip" data-id="${esc(r.id)}">${esc(r.name)} &middot; ${(r.days || []).length}</button>`).join("") : `<span class="empty">Nobody yet.</span>`;
+}
+
+function existing() { const s = slug($("name").value); return s ? responses.find(r => r.id === s) : null; }
+
+function updateForm() {
+  const name = $("name").value.trim(), ex = existing();
+  $("hint").textContent = !name ? "" : ex ? `Saving will update ${ex.name}'s earlier answer.` : "";
+  $("save").disabled = !db || !name || !slug(name);
+  $("remove").hidden = !(db && ex);
+}
+
+function loadPerson(r) {
+  $("name").value = r.name;
+  selected = new Set((r.days || []).filter(d => days.includes(d)));
+  dirty = false;
+  renderCal(); updateForm();
+  $("status").className = "status"; $("status").textContent = `Loaded ${r.name}'s nights.`;
+}
+
+$("cal").addEventListener("click", e => {
+  const b = e.target.closest(".day[data-k]"); if (!b) return;
+  const k = b.dataset.k;
+  selected.has(k) ? selected.delete(k) : selected.add(k);
+  dirty = true; $("status").textContent = ""; renderCal();
+});
+
+document.querySelector(".quick").addEventListener("click", e => {
+  const q = e.target.closest("[data-q]")?.dataset.q; if (!q) return;
+  const dow = k => fromKey(k).getDay();
+  if (q === "none") selected = new Set();
+  else if (q === "all") selected = new Set(days);
+  else if (q === "weekdays") days.forEach(k => { if (dow(k) >= 1 && dow(k) <= 5) selected.add(k); });
+  else if (q === "weekends") days.forEach(k => { if (dow(k) === 0 || dow(k) === 6) selected.add(k); });
+  dirty = true; $("status").textContent = ""; renderCal();
+});
+
+$("name").addEventListener("input", () => {
+  updateForm();
+  const ex = existing();
+  if (ex && !dirty) loadPerson(ex);
+});
+
+$("people").addEventListener("click", e => {
+  const b = e.target.closest(".chip[data-id]"); if (!b) return;
+  const r = responses.find(x => x.id === b.dataset.id); if (r) { loadPerson(r); $("name").scrollIntoView({ behavior: "smooth", block: "center" }); }
+});
+
+let saving = false;
+$("save").addEventListener("click", async () => {
+  if (!db || saving) return;
+  const name = $("name").value.trim(), id = slug(name); if (!id) return;
+  saving = true; $("save").disabled = true;
+  $("status").className = "status"; $("status").textContent = "Saving…";
+  try {
+    const { error } = await db.from("responses").upsert({ round: roundId, name_key: id, name, days: days.filter(d => selected.has(d)), updated_at: new Date().toISOString() });
+    if (error) throw error;
+    await refresh();
+    store.set("bookclub-name", name);
+    dirty = false;
+    $("status").className = "status ok"; $("status").textContent = `Saved, ${name}. Thanks!`;
+  } catch (err) {
+    $("status").className = "status";
+    $("status").textContent = "Couldn't save. Check your connection and try again.";
+  }
+  saving = false; updateForm();
+});
+
+$("remove").addEventListener("click", async () => {
+  const ex = existing(); if (!db || !ex) return;
+  if ($("remove").dataset.confirm !== ex.id) { $("remove").dataset.confirm = ex.id; $("remove").textContent = `Tap again to remove ${ex.name}'s answer`; return; }
+  $("remove").dataset.confirm = ""; $("remove").textContent = "Remove my answer";
+  try { const { error } = await db.from("responses").delete().eq("round", roundId).eq("name_key", ex.id); if (error) throw error; await refresh(); selected = new Set(); renderCal(); $("status").textContent = "Answer removed."; }
+  catch (err) { $("status").textContent = "Couldn't remove that answer."; }
+  updateForm();
+});
+
+function showNotice(t) { $("notice").hidden = false; $("notice").textContent = t; }
+
+const savedName = store.get("bookclub-name");
+if (savedName) $("name").value = savedName;
+renderCal(); updateForm();
+
+function applyRows(rows) {
+  loaded = true;
+  responses = (rows || []).map(v => ({ id: v.name_key, name: String(v.name || v.name_key).slice(0, 40), days: Array.isArray(v.days) ? v.days.map(String) : [] }));
+  renderCal(); renderResults(); updateForm();
+  const ex = existing(); if (ex && !dirty) { loadPerson(ex); $("status").textContent = ""; }
+}
+
+async function refresh() {
+  const { data, error } = await db.from("responses").select("name_key,name,days").eq("round", roundId);
+  if (error) throw error;
+  applyRows(data);
+}
+
+(async () => {
+  try { db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) { db = null; }
+  if (!db) { $("ressub").textContent = "Couldn't connect. Try reloading the page."; return; }
+  updateForm();
+  try { await refresh(); }
+  catch (e) { $("ressub").textContent = "Couldn't load answers right now. Try reloading the page."; }
+  try {
+    db.channel("responses-" + roundId)
+      .on("postgres_changes", { event: "*", schema: "public", table: "responses" }, () => { refresh().catch(() => {}); })
+      .subscribe();
+  } catch (e) {}
+  setInterval(() => { if (!document.hidden) refresh().catch(() => {}); }, 60000);
+})();
+}
+</script>
+</body>
+</html>
