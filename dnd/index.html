@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curse of Strahd: Reloaded · Session Poll</title>
+<meta name="description" content="Availability poll for our Curse of Strahd: Reloaded D&D sessions. Pick the nights and weekend slots you can play.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;
+--bg:#0c0a0d;--panel:#17131a;--ink:#e9e3ea;--muted:#a59ca8;--line:#2f2733;--red:#c8243f;--redsoft:#33121b;--gold:#c9a35b;
+--band:#08070a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.1;text-wrap:balance;margin:0;letter-spacing:.02em}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:radial-gradient(ellipse at 80% 10%,#5a0d1d 0%,transparent 50%),linear-gradient(#08070a,#120c12);color:var(--ink);position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:32px;align-items:center}
+.hero h1{font-size:clamp(30px,4.6vw,50px)}
+.kicker{color:var(--gold);font-weight:600;margin:0 0 8px;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+.lede{max-width:60ch;color:#cfc5d2;margin:14px 0 0}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;color:#c2b7c5;font-size:15px}
+.meta b{color:#fff}
+.art{width:240px}
+.art svg{display:block;width:100%;height:auto}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,26px)}
+.card h2{font-size:26px;margin-bottom:6px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:15px}
+label{font-weight:600;display:block;margin-bottom:6px}
+input[type=text]{width:100%;font:inherit;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.hint{font-size:14px;color:var(--muted);min-height:1.4em;margin:6px 0 10px}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.btn{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--red)}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff;font-size:16px;padding:10px 22px}
+.btn.primary:disabled{opacity:.5;cursor:not-allowed}
+.btn.link{border:0;padding:8px 4px;color:var(--muted);text-decoration:underline}
+.legend{font-size:13px;color:var(--muted);margin:4px 0 0}
+.month h3{font-size:22px;margin:20px 0 8px;color:var(--gold)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.dow{text-align:center;font-size:12px;color:var(--muted);font-weight:600}
+.cell{border:1px solid var(--line);border-radius:9px;background:var(--bg);min-height:58px;display:flex;flex-direction:column;overflow:hidden}
+.cell.blank{visibility:hidden}
+.cell .dn{font-weight:700;font-size:14px;padding:3px 6px 0}
+.slot{flex:1;font:inherit;font-size:11px;font-weight:600;border:0;border-top:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:2px 6px;min-height:22px}
+.slot:first-of-type{border-top:0}
+.slot:hover{color:var(--ink);background:#ffffff0d}
+.slot.on{background:var(--red);color:#fff}
+.slot .ct{font-size:11px;opacity:.85}
+.cell.we{border-color:#4a3a2a}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:18px}
+.status{font-size:15px;color:var(--muted)}
+.status.ok{color:#ff7d92;font-weight:600}
+.best{background:var(--redsoft);border-radius:12px;padding:14px 16px;margin-bottom:16px;border:1px solid #5a1a28}
+.best .d{font-family:Cinzel,Georgia,serif;font-size:22px;font-weight:700;line-height:1.25}
+.best .n{color:var(--muted);font-size:15px}
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.rank li{display:grid;gap:4px}
+.row{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.row .c{white-space:nowrap;color:#ff7d92}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);border-radius:99px}
+.who{font-size:14px;color:var(--muted)}
+.people{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:36px;background:transparent;color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--red)}
+.empty{color:var(--muted);font-style:italic}
+h3.sec{font-size:18px;margin:22px 0 4px}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:0 16px 32px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.art{width:160px;order:-1}.cal{gap:3px}.cell .dn{font-size:13px;padding:2px 4px 0}.slot{padding:2px 3px;font-size:10px}.slot .lbl{display:none}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <p class="kicker">D&amp;D &middot; session scheduling</p>
+      <h1>Curse of Strahd: Reloaded</h1>
+      <p class="lede">The mists have closed around Barovia again. Mark every night and weekend slot you can make it, and we'll pick the sessions the most of us can survive.</p>
+      <div class="meta"><span>Default start: <b>7 PM</b></span><span>Weekends: <b>afternoon or evening</b></span><span>Dates: <b id="range"></b></span></div>
+    </div>
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 240 240">
+        <defs>
+          <radialGradient id="m" cx=".45" cy=".4" r=".6"><stop offset="0" stop-color="#ff6a78"/><stop offset="1" stop-color="#8d0f24"/></radialGradient>
+          <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfc5d2" stop-opacity="0"/><stop offset="1" stop-color="#cfc5d2" stop-opacity=".35"/></linearGradient>
+        </defs>
+        <circle cx="150" cy="80" r="48" fill="url(#m)"/>
+        <circle cx="150" cy="80" r="62" fill="none" stroke="#ff6a78" stroke-opacity=".15" stroke-width="10"/>
+        <path d="M20 200 L20 150 L30 150 L30 120 L36 108 L42 120 L42 150 L60 150 L60 110 L66 96 L72 110 L72 140 L88 140 L88 70 L96 52 L104 70 L104 140 L120 140 L120 100 L128 86 L136 100 L136 150 L156 150 L156 126 L162 116 L168 126 L168 160 L200 160 L200 200 Z" fill="#050407"/>
+        <rect x="94" y="90" width="4" height="7" fill="#e8b25a"/><rect x="64" y="122" width="3" height="5" fill="#e8b25a" opacity=".8"/>
+        <path d="M0 240 L0 196 Q60 180 120 194 T240 190 L240 240 Z" fill="#050407"/>
+        <rect x="0" y="160" width="240" height="80" fill="url(#mist)"/>
+        <g fill="#050407"><path d="M176 48 q6 -5 12 0 q-6 -2 -12 0z"/><path d="M196 62 q5 -4 10 0 q-5 -2 -10 0z"/></g>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap grid">
+    <section class="card" aria-labelledby="h-mine">
+      <h2 id="h-mine">Your availability</h2>
+      <p class="sub">Type your name, tap every slot you could play, then save. Weeknights are one 7 PM slot; weekends have an afternoon and an evening slot. Come back and change it any time.</p>
+      <label for="name">Your name</label>
+      <input type="text" id="name" maxlength="40" autocomplete="given-name" placeholder="e.g. Ireena">
+      <div class="hint" id="hint"></div>
+      <div class="quick">
+        <button class="btn" type="button" data-q="wkn">Weeknights</button>
+        <button class="btn" type="button" data-q="aft">Weekend afternoons</button>
+        <button class="btn" type="button" data-q="eve">Weekend evenings</button>
+        <button class="btn" type="button" data-q="all">All</button>
+        <button class="btn" type="button" data-q="none">Clear</button>
+      </div>
+      <p class="legend">Numbers on a slot show how many people can make it.</p>
+      <div id="months"></div>
+      <div class="actions">
+        <button class="btn primary" id="save" type="button" disabled>Save my availability</button>
+        <span class="status" id="status" aria-live="polite"></span>
+        <button class="btn link" id="remove" type="button" hidden>Remove my answer</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-res">
+      <h2 id="h-res">Best sessions</h2>
+      <p class="sub" id="ressub">Loading answers&hellip;</p>
+      <div id="best"></div>
+      <ol class="rank" id="rank"></ol>
+      <h3 class="sec">Who has answered</h3>
+      <p class="sub" style="margin:0">Tap a name to load and edit that answer.</p>
+      <div class="people" id="people"></div>
+    </section>
+  </div>
+</main>
+<footer>Answers are visible to everyone with this page.</footer>
+
+<script>
+{
+/* ---- Supabase connection (public publishable key, safe to expose) ---- */
+const SUPABASE_URL = "https://iazgcgttznwukbybrjtd.supabase.co";
+const SUPABASE_KEY = "sb_publishable_eMQpoZ2ltB14h1BFEqyzVA_dU9h7rW5";
+/* ---- Change these for each new round ---- */
+const POLL = { id: "dnd-strahd", start: [2027, 1, 1], end: [2027, 2, 28], eveningTime: "7 PM" };
+/* ----------------------------------------- */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = n => String(n).padStart(2, "0");
+const key = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const fromKey = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+const slug = s => s.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+const dayFmt = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" });
+const monFmt = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
+const isWE = k => { const g = fromKey(k).getDay(); return g === 0 || g === 6; };
+const SLOT_NAME = { a: "Afternoon", e: "Evening, " + POLL.eveningTime };
+
+const startD = new Date(POLL.start[0], POLL.start[1] - 1, POLL.start[2]);
+const endD = new Date(POLL.end[0], POLL.end[1] - 1, POLL.end[2]);
+const days = [];
+for (let d = new Date(startD); d <= endD; d.setDate(d.getDate() + 1)) days.push(key(d));
+const slotsFor = k => isWE(k) ? ["a", "e"] : ["e"];
+const allSlots = days.flatMap(k => slotsFor(k).map(s => k + ":" + s));   // "2027-01-02:a"
+const roundId = POLL.id + "_" + key(startD) + "_" + key(endD);
+const slotLabel = id => { const [k, s] = id.split(":"); return dayFmt.format(fromKey(k)) + " · " + (isWE(k) ? SLOT_NAME[s] : POLL.eveningTime); };
+
+$("range").textContent = dayFmt.format(startD) + " to " + dayFmt.format(endD);
+
+/* Stored compactly: one entry per day, e.g. "2027-01-02:ae" (afternoon + evening) */
+const pack = set => days.map(k => k + ":" + slotsFor(k).filter(s => set.has(k + ":" + s)).join("")).filter(x => !x.endsWith(":"));
+const unpack = arr => { const out = []; for (const x of arr || []) { const [k, ss] = String(x).split(":"); for (const s of (ss || "")) if (allSlots.includes(k + ":" + s)) out.push(k + ":" + s); } return out; };
+
+let responses = [], selected = new Set(), dirty = false, db = null, loaded = false;
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+function counts() { const c = {}; for (const r of responses) for (const s of r.slots) c[s] = (c[s] || 0) + 1; return c; }
+
+function renderCal() {
+  const c = counts();
+  const months = [];
+  for (const k of days) { const m = k.slice(0, 7); if (!months.length || months[months.length - 1].m !== m) months.push({ m, days: [] }); months[months.length - 1].days.push(k); }
+  $("months").innerHTML = months.map(({ m, days: md }) => {
+    const first = fromKey(md[0]), lead = (first.getDay() + 6) % 7;
+    let h = `<div class="month"><h3>${esc(monFmt.format(first))}</h3><div class="cal" role="group" aria-label="${esc(monFmt.format(first))}">`;
+    h += ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => `<div class="dow">${d}</div>`).join("");
+    h += Array.from({ length: lead }, () => `<div class="cell blank"></div>`).join("");
+    h += md.map(k => {
+      const we = isWE(k);
+      const btns = slotsFor(k).map(s => {
+        const id = k + ":" + s, on = selected.has(id), n = c[id] || 0;
+        const lbl = we ? (s === "a" ? "Aft" : "Eve") : POLL.eveningTime;
+        return `<button type="button" class="slot${on ? " on" : ""}" data-s="${id}" aria-pressed="${on}" aria-label="${esc(slotLabel(id))}${n ? ", " + n + " available" : ""}"><span class="lbl">${lbl}</span><span class="ct">${n || ""}</span></button>`;
+      }).join("");
+      return `<div class="cell${we ? " we" : ""}"><span class="dn">${fromKey(k).getDate()}</span>${btns}</div>`;
+    }).join("");
+    return h + `</div></div>`;
+  }).join("");
+}
+
+function renderResults() {
+  if (!loaded) return;
+  const total = responses.length, c = counts();
+  $("ressub").textContent = total ? `${total} ${total === 1 ? "person has" : "people have"} answered. Ranked by how many can play.` : "No answers yet. Be the first!";
+  const ranked = allSlots.filter(s => c[s]).sort((a, b) => c[b] - c[a] || (a < b ? -1 : 1));
+  const whoOn = s => responses.filter(r => r.slots.includes(s)).map(r => r.name);
+  const whoOff = s => responses.filter(r => !r.slots.includes(s)).map(r => r.name);
+  if (ranked.length) {
+    const top = ranked[0], ties = ranked.filter(s => c[s] === c[top]);
+    $("best").innerHTML = `<div class="best"><div class="n">${ties.length > 1 ? "Tied for best" : "Best session so far"}</div><div class="d">${ties.slice(0, 6).map(s => esc(slotLabel(s))).join("<br>")}${ties.length > 6 ? `<br><span class="n">+ ${ties.length - 6} more</span>` : ""}</div><div class="n">${c[top]} of ${total} can play</div></div>`;
+  } else $("best").innerHTML = "";
+  $("rank").innerHTML = ranked.length ? ranked.slice(0, 12).map(s => {
+    const off = whoOff(s);
+    return `<li><div class="row"><span>${esc(slotLabel(s))}</span><span class="c">${c[s]} of ${total}</span></div>
+      <div class="bar"><i style="width:${(c[s] / total * 100).toFixed(1)}%"></i></div>
+      <div class="who">${whoOn(s).map(esc).join(", ")}${off.length ? ` &middot; can't: ${off.map(esc).join(", ")}` : ""}</div></li>`;
+  }).join("") + (ranked.length > 12 ? `<li class="who">+ ${ranked.length - 12} more slots with fewer people</li>` : "") : (total ? `<li class="empty">Nobody has picked a slot yet.</li>` : "");
+  $("people").innerHTML = total ? responses.slice().sort((a, b) => a.name.localeCompare(b.name)).map(r => `<button type="button" class="chip" data-id="${esc(r.id)}">${esc(r.name)} &middot; ${r.slots.length}</button>`).join("") : `<span class="empty">Nobody yet.</span>`;
+}
+
+function existing() { const s = slug($("name").value); return s ? responses.find(r => r.id === s) : null; }
+function updateForm() {
+  const name = $("name").value.trim(), ex = existing();
+  $("hint").textContent = name && ex ? `Saving will update ${ex.name}'s earlier answer.` : "";
+  $("save").disabled = !db || !name || !slug(name);
+  $("remove").hidden = !(db && ex);
+}
+function loadPerson(r) {
+  $("name").value = r.name; selected = new Set(r.slots); dirty = false;
+  renderCal(); updateForm();
+  $("status").className = "status"; $("status").textContent = `Loaded ${r.name}'s availability.`;
+}
+
+$("months").addEventListener("click", e => {
+  const b = e.target.closest(".slot[data-s]"); if (!b) return;
+  const s = b.dataset.s; selected.has(s) ? selected.delete(s) : selected.add(s);
+  dirty = true; $("status").textContent = ""; renderCal();
+});
+document.querySelector(".quick").addEventListener("click", e => {
+  const q = e.target.closest("[data-q]")?.dataset.q; if (!q) return;
+  if (q === "none") selected = new Set();
+  else if (q === "all") selected = new Set(allSlots);
+  else allSlots.forEach(id => { const [k, s] = id.split(":"), we = isWE(k);
+    if ((q === "wkn" && !we) || (q === "aft" && we && s === "a") || (q === "eve" && we && s === "e")) selected.add(id); });
+  dirty = true; $("status").textContent = ""; renderCal();
+});
+$("name").addEventListener("input", () => { updateForm(); const ex = existing(); if (ex && !dirty) loadPerson(ex); });
+$("people").addEventListener("click", e => {
+  const b = e.target.closest(".chip[data-id]"); if (!b) return;
+  const r = responses.find(x => x.id === b.dataset.id); if (r) { loadPerson(r); $("name").scrollIntoView({ behavior: "smooth", block: "center" }); }
+});
+
+let saving = false;
+$("save").addEventListener("click", async () => {
+  if (!db || saving) return;
+  const name = $("name").value.trim(), id = slug(name); if (!id) return;
+  saving = true; $("save").disabled = true; $("status").className = "status"; $("status").textContent = "Saving…";
+  try {
+    const { error } = await db.from("responses").upsert({ round: roundId, name_key: id, name, days: pack(selected), updated_at: new Date().toISOString() });
+    if (error) throw error;
+    store.set("dnd-name", name); dirty = false; await refresh();
+    $("status").className = "status ok"; $("status").textContent = `Saved, ${name}. The mists remember.`;
+  } catch (err) { $("status").className = "status"; $("status").textContent = "Couldn't save. Check your connection and try again."; }
+  saving = false; updateForm();
+});
+$("remove").addEventListener("click", async () => {
+  const ex = existing(); if (!db || !ex) return;
+  if ($("remove").dataset.confirm !== ex.id) { $("remove").dataset.confirm = ex.id; $("remove").textContent = `Tap again to remove ${ex.name}'s answer`; return; }
+  $("remove").dataset.confirm = ""; $("remove").textContent = "Remove my answer";
+  try { const { error } = await db.from("responses").delete().eq("round", roundId).eq("name_key", ex.id); if (error) throw error; await refresh(); selected = new Set(); renderCal(); $("status").textContent = "Answer removed."; }
+  catch (err) { $("status").textContent = "Couldn't remove that answer."; }
+  updateForm();
+});
+
+function applyRows(rows) {
+  loaded = true;
+  responses = (rows || []).map(v => ({ id: v.name_key, name: String(v.name || v.name_key).slice(0, 40), slots: unpack(v.days) }));
+  renderCal(); renderResults(); updateForm();
+  const ex = existing(); if (ex && !dirty) { loadPerson(ex); $("status").textContent = ""; }
+}
+async function refresh() {
+  const { data, error } = await db.from("responses").select("name_key,name,days").eq("round", roundId);
+  if (error) throw error; applyRows(data);
+}
+
+const savedName = store.get("dnd-name"); if (savedName) $("name").value = savedName;
+renderCal(); updateForm();
+(async () => {
+  try { db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) { db = null; }
+  if (!db) { $("ressub").textContent = "Couldn't connect. Try reloading the page."; return; }
+  updateForm();
+  try { await refresh(); } catch (e) { $("ressub").textContent = "Couldn't load answers right now. Try reloading the page."; }
+  try { db.channel("responses-" + roundId).on("postgres_changes", { event: "*", schema: "public", table: "responses" }, () => { refresh().catch(() => {}); }).subscribe(); } catch (e) {}
+  setInterval(() => { if (!document.hidden) refresh().catch(() => {}); }, 60000);
+})();
+}
+</script>
+</body>
+</html>
