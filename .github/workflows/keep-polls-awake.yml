@@ -1,0 +1,43 @@
+name: Keep polls awake
+
+# Supabase pauses free projects that get too few database requests in a week.
+# This makes a few small read-only requests a day for each poll.
+# GitHub turns scheduled workflows off after 60 days without repo activity;
+# if that happens, re-enable this one from the Actions tab.
+on:
+  schedule:
+    - cron: "17 3,9,15,21 * * *" # four times a day, UTC
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/keep-polls-awake.yml]
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - poll: Book club
+            filter: not.like.dnd-*
+          - poll: D&D
+            filter: like.dnd-*
+    name: ${{ matrix.poll }}
+    steps:
+      - name: Read one row
+        env:
+          # Same public URL and publishable key as index.html
+          SUPABASE_URL: https://iazgcgttznwukbybrjtd.supabase.co
+          SUPABASE_KEY: sb_publishable_eMQpoZ2ltB14h1BFEqyzVA_dU9h7rW5
+          FILTER: ${{ matrix.filter }}
+        run: |
+          curl --fail --silent --show-error --max-time 30 \
+            --retry 5 --retry-delay 20 --retry-all-errors \
+            --get "$SUPABASE_URL/rest/v1/responses" \
+            --data-urlencode "select=round" \
+            --data-urlencode "round=$FILTER" \
+            --data-urlencode "limit=1" \
+            --header "apikey: $SUPABASE_KEY"
